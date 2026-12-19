@@ -30,7 +30,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-00ac2f6af1389919a18f42df5b7c0002.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-470046ac21df20c19b8d7b21138684ca.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -159,7 +159,7 @@ Dr.&nbsp;Francisco Cardozo
 </ul>
 </section>
 <section>
-<section id="talk" class="title-slide slide level1 center" data-background-color="#0f2a22">
+<section id="talk" class="title-slide slide level1 center sun-stop" data-background-color="#0f2a22">
 <h1>Talk</h1>
 <p><strong>Control the prompt.</strong></p>
 </section>
@@ -204,7 +204,7 @@ Dr.&nbsp;Francisco Cardozo
 <p>The note stays outside the file. You swap <code>P01</code> for <code>P02</code> without editing the instructions.</p>
 </div>
 </section>
-<section id="named-parts" class="slide level2">
+<section id="named-parts" class="slide level2 compact-table">
 <h2>Named parts</h2>
 <p><code>prompts/one_call.md</code></p>
 <table class="caption-top">
@@ -237,7 +237,7 @@ Dr.&nbsp;Francisco Cardozo
 </tr>
 </tbody>
 </table>
-<div class="muted">
+<div class="muted sources">
 <p>Adapted from <a href="https://iris.paho.org/items/b98d9c0f-6008-4b78-9066-01e1e81c29c5">PAHO (2025), <em>AI prompt design for public health</em></a>.<br>
 <a href="https://platform.openai.com/docs/guides/prompt-engineering">OpenAI prompting</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Anthropic prompting</a> use the same parts with different labels.</p>
 </div>
@@ -266,7 +266,7 @@ Dr.&nbsp;Francisco Cardozo
 </div>
 </section></section>
 <section>
-<section id="extract" class="title-slide slide level1 center" data-background-color="#0f2a22">
+<section id="extract" class="title-slide slide level1 center sun-stop" data-background-color="#0f2a22">
 <h1>Extract</h1>
 <p><strong>A schema. One row per note.</strong></p>
 </section>
@@ -278,7 +278,7 @@ Dr.&nbsp;Francisco Cardozo
 <p>She lives with her husband, her mother, and two children. The children are 4 and 2 years old. She works part-time.</p>
 </blockquote>
 </section>
-<section id="the-table" class="slide level2">
+<section id="the-table" class="slide level2 compact-table">
 <h2>The table</h2>
 <p>One row per file. These columns.</p>
 <table class="caption-top">
@@ -356,7 +356,7 @@ Dr.&nbsp;Francisco Cardozo
 <p>A new chat per note, using the same schema.</p>
 </div>
 </section>
-<section id="a-person-read-p01" class="slide level2">
+<section id="a-person-read-p01" class="slide level2 compact-table">
 <h2>A person read P01</h2>
 <p>This row is for checking. It is not the model’s output.</p>
 <table class="caption-top">
@@ -407,7 +407,7 @@ Dr.&nbsp;Francisco Cardozo
 </table>
 </section></section>
 <section>
-<section id="equip" class="title-slide slide level1 center" data-background-color="#0f2a22">
+<section id="equip" class="title-slide slide level1 center sun-stop" data-background-color="#0f2a22">
 <h1>Equip</h1>
 <p><strong>A function on your machine. The model asks for it.</strong></p>
 </section>
@@ -459,7 +459,7 @@ assistant   846.5 times 739 is 625563.5.</code></pre>
 </div>
 </section></section>
 <section>
-<section id="evaluate" class="title-slide slide level1 center" data-background-color="#0f2a22">
+<section id="evaluate" class="title-slide slide level1 center sun-stop" data-background-color="#0f2a22">
 <h1>Evaluate</h1>
 <p><strong>The same check, every time.</strong></p>
 </section>
@@ -568,7 +568,7 @@ assistant   846.5 times 739 is 625563.5.</code></pre>
 <p>Case and differences in surrounding or repeated whitespace are ignored. Extra words still fail. <code>"She is a woman."</code> is not <code>"woman"</code>.</p>
 </div>
 </section>
-<section id="hand-written-answers" class="slide level2">
+<section id="hand-written-answers" class="slide level2 compact-table">
 <h2>Hand-written answers</h2>
 <p>Written by hand, so the rule is visible before any call.</p>
 <table class="caption-top">
@@ -671,7 +671,7 @@ assistant   846.5 times 739 is 625563.5.</code></pre>
 </div>
 </section></section>
 <section>
-<section id="close" class="title-slide slide level1 center" data-background-color="#0f2a22">
+<section id="close" class="title-slide slide level1 center sun-stop" data-background-color="#0f2a22">
 <h1>Close</h1>
 <p><strong>Three files. The question is yours.</strong></p>
 </section>
@@ -711,7 +711,7 @@ assistant   846.5 times 739 is 625563.5.</code></pre>
 <li class="fragment">A person reviews the cell the report depends on</li>
 </ul>
 </section>
-<section id="talk-extract-equip" class="slide level2 center" data-background-color="#0f2a22">
+<section id="talk-extract-equip" class="slide level2 center sun-stop" data-background-color="#0f2a22">
 <h2>Talk, extract, equip</h2>
 <p>Three tools.<br>
 You decide the job.</p>
@@ -773,7 +773,7 @@ You decide the job.</p>
         progress: true,
 
         // Display the page number of the current slide
-        slideNumber: false,
+        slideNumber: 'c/t',
 
         // 'all', 'print', or 'speaker'
         showSlideNumber: 'all',
@@ -898,12 +898,12 @@ You decide the job.</p>
         // The "normal" size of the presentation, aspect ratio will be preserved
         // when the presentation is scaled to fit different resolutions. Can be
         // specified using percentage units.
-        width: 1050,
+        width: 1280,
 
-        height: 700,
+        height: 720,
 
         // Factor of the display size that should remain empty around the content
-        margin: 0.1,
+        margin: 8.0e-2,
 
         math: {
           mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
@@ -931,6 +931,53 @@ You decide the job.</p>
           RevealZoom
         ]
       });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      function setupSun() {
+        const slides = Reveal.getSlides();
+        const progress = slide => slides.indexOf(slide) / Math.max(1, slides.length - 1);
+        const daylight = p => Math.sin(Math.PI * p);
+        const across = p => `translateX(${(p - 0.5) * 78}%)`;
+        const altitude = p => `translateY(${-136 * daylight(p)}px)`;
+
+        for (const slide of slides.filter(s => s.classList.contains('sun-stop'))) {
+          const p = progress(slide);
+          const scene = document.createElement('div');
+          scene.className = 'miami-scene';
+          scene.setAttribute('aria-hidden', 'true');
+          scene.innerHTML = `<div class="sun-track">
+            <div class="sun-sky"><div class="sun-disc"></div></div>
+          </div>`;
+          const track = scene.querySelector('.sun-track');
+          const disc = scene.querySelector('.sun-disc');
+          track.style.transform = across(p);
+          disc.style.transform = altitude(p);
+          disc.style.setProperty('--sun-top', `hsl(${38 + 12 * daylight(p) - 9 * p}, 100%, 68%)`);
+          disc.style.setProperty('--sun-base', `hsl(${12 + 13 * daylight(p) - 18 * p}, 100%, 60%)`);
+          slide.prepend(scene);
+        }
+        Reveal.layout();
+
+        // Travel from the last section visited, even when navigating backwards.
+        let last = progress(Reveal.getCurrentSlide());
+        Reveal.on('slidechanged', ({ currentSlide }) => {
+          const track = currentSlide.querySelector('.sun-track');
+          if (!track) return;
+          const from = last;
+          last = progress(currentSlide);
+          if (from === last || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+          const arc = Array.from({ length: 21 }, (_, i) => from + (last - from) * i / 20);
+          const timing = { duration: 1300, easing: 'ease-in-out' };
+          track.animate({ transform: arc.map(across) }, timing);
+          track.querySelector('.sun-disc').animate({ transform: arc.map(altitude) }, timing);
+        });
+      }
+
+      if (Reveal.isReady()) setupSun();
+      else Reveal.on('ready', setupSun);
+    });
     </script>
     
     <script>

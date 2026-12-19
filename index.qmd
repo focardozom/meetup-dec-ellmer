@@ -1,0 +1,532 @@
+---
+title: "Talk, extract, equip"
+subtitle: "Three tools."
+author: "Dr. Francisco Cardozo"
+date: "2026-12-19"
+format:
+  revealjs:
+    title-slide: true
+    footer: "Ghana R Users Community · December 19, 2026"
+---
+
+## Three tools
+
+::: {.incremental}
+1. [Talk]{.accent}. Control the prompt.
+2. [Extract]{.accent}. A schema to extract information.
+3. [Equip]{.accent}. A function to control behavior.
+:::
+
+## The notes
+
+Ten fictional descriptions of parents who finished a prevention program.
+
+::: {.incremental}
+- Home-visit notes and other descriptions use different wording for the same kinds of facts.
+- No personal names. The ID is the file name.
+- The product is a structured table, one row per document.
+:::
+
+# Talk {.center background-color="#0f2a22"}
+
+**Control the prompt.**
+
+## The chat window feels fast
+
+You copy-paste. The model answers. You tweak the next message until it works.
+
+::: {.fragment}
+Another person may not be able to open the conversation and run it again.
+:::
+
+::: {.fragment}
+It is hard to reproduce.
+:::
+
+## The prompt is a file
+
+R does not contain the instructions. It reads them.
+
+```{r}
+#| eval: false
+prompt <- read_file("prompts/one_call.md")
+```
+
+::: {.fragment}
+Edit the file. Run it again.
+:::
+
+## One file, one job
+
+| File | Job |
+|------|-----|
+| `prompts/one_call.md` | One sentence about the parent |
+| `prompts/extract.md` | The demographic row |
+
+::: {.fragment .muted}
+The note stays outside the file. You swap `P01` for `P02` without editing the instructions.
+:::
+
+## Named parts
+
+`prompts/one_call.md`
+
+| Part | This file |
+|------|-----------|
+| Purpose | One sentence on who this parent is |
+| Role | Research assistant. Do not add facts. |
+| Format | One sentence. No list. |
+| Constraints | Only the note. No advice. |
+| Success | A colleague can check it against the note. |
+
+::: {.muted}
+Adapted from [PAHO (2025), *AI prompt design for public health*](https://iris.paho.org/items/b98d9c0f-6008-4b78-9066-01e1e81c29c5).  
+[OpenAI prompting](https://platform.openai.com/docs/guides/prompt-engineering) and [Anthropic prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) use the same parts with different labels.
+:::
+
+## System prompt
+
+System instructions have higher priority than user instructions.
+
+They are often used to guide the model's behavior.
+
+An API request can include system and user messages, tool results, and conversation history.
+
+Organizing these components makes the request easier to understand and maintain.
+
+## One call
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(ellmer)
+
+prompt <- read_file("prompts/one_call.md")
+note <- read_file("narratives/P01.md")
+
+chat <- chat_openai(model = "gpt-4o-mini")
+chat$chat(str_c(prompt, "\n\n", note))
+```
+
+::: {.fragment .muted}
+Working directory: this folder. A new `chat` object. One `$chat()`.
+:::
+
+## Change one line
+
+In `one_call.md`, under Format:
+
+::: {.fragment}
+Return only the age and the sex.
+:::
+
+```{r}
+#| eval: false
+chat <- chat_openai(model = "gpt-4o-mini")
+chat$chat(str_c(prompt, "\n\n", note))
+```
+
+::: {.fragment .muted}
+Read the file again after you save. A new `chat` object. The old history does not travel.
+:::
+
+# Extract {.center background-color="#0f2a22"}
+
+**A schema. One row per note.**
+
+## P01
+
+A home visitor wrote this after the last session.
+
+> P01 is a woman. She is 28 years old. She describes her race as White, and she is Hispanic or Latina. She was born in Cuba. She lives in Little Havana.
+>
+> She lives with her husband, her mother, and two children. The children are 4 and 2 years old. She works part-time.
+
+## The table
+
+One row per file. These columns.
+
+| Column | Allowed values |
+|--------|----------------|
+| `age` | Integer |
+| `sex` | `woman`, `man` |
+| `race` | `Black`, `White`, `Asian`, `Multiracial` |
+| `hispanic_latino` | `yes`, `no` |
+| `country_of_origin` | Country of birth |
+| `neighborhood` | Where they live |
+| `household` | Who else lives in the home |
+| `n_children_5_or_under` | Integer |
+| `employment` | `full-time`, `part-time`, `not employed` |
+
+
+## The shape
+
+```{r}
+#| eval: false
+row <- type_object(
+    age = type_integer("Age in years.", required = FALSE),
+    sex = type_enum(c("woman", "man"), required = FALSE),
+    employment = type_enum(
+        c("full-time", "part-time", "not employed"),
+        "The category, not the job title.",
+        required = FALSE
+    )
+)
+```
+
+::: {.fragment}
+You design the table. The model fills cells according to the schema. The other columns are defined in the same way.
+:::
+
+::: {.notes}
+The schema can also include country, neighborhood, and household. type_enum closes the list. required = FALSE lets a cell come back empty. Without it, the model tries to fill every field.
+:::
+
+## One note, one call
+
+```{r}
+#| eval: false
+code_one <- function(path) {
+    chat <- chat_openai(
+        model = "gpt-4o-mini"
+    )
+
+    chat$chat_structured(read_file(path), type = row) |>
+        as_tibble() |>
+        mutate(
+            participant_id = str_remove(basename(path), "\\.md$"),
+            .before = 1
+        )
+}
+```
+
+
+## All the files
+
+```{r}
+#| eval: false
+paths <- list.files(
+    "narratives",
+    pattern = "\\.md$",
+    full.names = TRUE
+)
+
+table <- paths |>
+    map(code_one) |>
+    list_rbind()
+
+table
+```
+
+::: {.fragment .muted}
+A new chat per note, using the same schema.
+:::
+
+## A person read P01
+
+This row is for checking. It is not the model's output.
+
+| Field | Value |
+|-------|-------|
+| age | 28 |
+| sex | `woman` |
+| race | `White` |
+| hispanic_latino | `yes` |
+| country_of_origin | `Cuba` |
+| neighborhood | `Little Havana` |
+| household | `partner, parent, and children` |
+| n_children_5_or_under | 2 |
+| employment | `part-time` |
+
+
+# Equip {.center background-color="#0f2a22"}
+
+**A function on your machine. The model asks for it.**
+
+## A calculator
+
+LLMs can request the use of external tools.
+
+::: {.fragment}
+Give the model a function that performs arithmetic.
+:::
+
+## The function, first
+
+```{r}
+#| eval: false
+calculate <- function(x, y) {
+    x * y
+}
+
+calculate(846.5, 739)
+```
+
+::: {.fragment .muted}
+Test it in R. The model has not seen it yet. This call returns `625563.5`.
+:::
+
+## Register it
+
+```{r}
+#| eval: false
+calculator <- tool(
+    calculate,
+    name = "calculate",
+    description = "Multiply two numbers.",
+    arguments = list(
+        x = type_number("First number"),
+        y = type_number("Second number")
+    )
+)
+```
+
+::: {.fragment}
+The tool accepts two numbers and multiplies them.
+:::
+
+## The question
+
+```{r}
+#| eval: false
+chat <- chat_openai(model = "gpt-4o-mini")
+chat$register_tool(calculator)
+
+chat$chat("What is 846.5 times 739?")
+```
+
+::: {.fragment .muted}
+Without the function, the model answers on its own. With it, the model can request a calculation.
+:::
+
+## How to read the transcript
+
+```
+user        What is 846.5 times 739?
+assistant   calculate(x = 846.5, y = 739)
+tool        625563.5
+assistant   846.5 times 739 is 625563.5.
+```
+
+::: {.fragment .muted}
+The request and the result stay in the turns. `625563.5` is what the function returns.
+:::
+
+## What the function returns gets sent
+
+The function runs in your R session.
+
+::: {.incremental}
+- The model does not run the code. It asks.
+- R runs `calculate()` and sends the result in the next request.
+- If a function returns document contents, those contents are sent to the model.
+:::
+
+::: {.fragment .muted}
+This one returns a number. Nothing else.
+:::
+
+# Evaluate {.center background-color="#0f2a22"}
+
+**The same check, every time.**
+
+## Three numbers from the call
+
+::: {.incremental}
+- [Tokens]{.accent}: the units of text sent and received.
+- [Latency]{.accent}: how long you waited.
+- [Cost]{.accent}: the price of the calls, including token usage.
+:::
+
+::: {.fragment}
+Those numbers describe the call. A fast, cheap answer can still be incorrect.
+:::
+
+::: {.notes}
+Session 9. Do not spend long on the bill. The turn is that usage is not correctness.
+:::
+
+## What those numbers leave out
+
+::: {.incremental}
+- [Relevant]{.accent}: does the answer address the note you gave?
+- [Faithful]{.accent}: does it stay with the facts in that note?
+- [Complete]{.accent}: did it cover what you asked?
+- [Correct]{.accent}: is the cell the right one?
+:::
+
+## Three pieces
+
+An evaluation runs a fixed set of cases through a fixed rule, and writes down the result.
+
+::: {.incremental}
+1. [Dataset]{.accent}: the cases, each with the answer you accept
+2. [Scorer]{.accent}: the rule that compares the two answers
+3. [Runner]{.accent}: the loop that asks, stores, and applies the scorer
+:::
+
+::: {.fragment .muted}
+One extraction of P01. Then match each cell.
+:::
+
+## Cases from today
+
+The expected cell is written before the run. One task: the P01 extraction.
+
+| Field | Expected |
+|-------|----------|
+| age | `28` |
+| sex | `woman` |
+| employment | `part-time` |
+
+::: {.notes}
+P01 is the row a person already read. The evaluation checks that extraction.
+:::
+
+## Six ways to score
+
+::: {.incremental}
+1. Exact match
+2. Pattern match
+3. Structural check
+4. Semantic similarity
+5. A model as the judge
+6. A person
+:::
+
+::: {.fragment .muted}
+Today the closed fields use exact match. The shape of the row is a structural check. The expected column is a person's reading.
+:::
+
+## Exact match
+
+The answer and the expected text are the same string.
+
+```{r}
+#| eval: false
+exact_match <- function(answer, expected) {
+    answer <- answer |>
+        str_squish() |>
+        str_to_lower()
+    expected <- expected |>
+        str_squish() |>
+        str_to_lower()
+    answer == expected
+}
+```
+
+::: {.fragment .muted}
+Case and differences in surrounding or repeated whitespace are ignored. Extra words still fail. `"She is a woman."` is not `"woman"`.
+:::
+
+## Hand-written answers
+
+Written by hand, so the rule is visible before any call.
+
+| Field | Answer | Exact |
+|-------|--------|:-----:|
+| sex | `woman` | TRUE |
+| sex | She is a woman. | FALSE |
+| employment | `part-time` | TRUE |
+| employment | works at a clinic | FALSE |
+| age | `28` | TRUE |
+| age | `29` | FALSE |
+
+::: {.fragment .muted}
+A fluent sentence can fail. A nearby number can fail. The cell has to be the expected cell.
+:::
+
+::: {.notes}
+Contains would pass "She is a woman." Exact match does not. For a closed code, exact match is the rule.
+:::
+
+## The cases
+
+```{r}
+#| eval: false
+cases <- tribble(
+    ~field, ~expected,
+    "age", "28",
+    "sex", "woman",
+    "employment", "part-time"
+)
+```
+
+::: {.fragment .muted}
+The expected cells are already written. They come from the person who read P01.
+:::
+
+## Extract once
+
+```{r}
+#| eval: false
+got <- code_one("narratives/P01.md")
+got
+```
+
+::: {.fragment .muted}
+One call. The same function as the extract block.
+:::
+
+::: {.notes}
+This calls the API once. code_one and row have to exist already, from the extract block.
+:::
+
+## Match
+
+```{r}
+#| eval: false
+results <- cases |>
+    mutate(
+        answer = map_chr(field, \(name) as.character(got[[name]])),
+        exact = map2_lgl(answer, expected, exact_match)
+    )
+
+results |> filter(!exact)
+```
+
+::: {.fragment .muted}
+Match compares each extracted cell with the expected value. The returned rows are the ones to review.
+:::
+
+## The list to read
+
+The runner stores pass or fail on every row.
+
+::: {.fragment}
+Compare the rows that fail with the note.
+:::
+
+::: {.fragment .muted}
+A complete table is not yet a checked table.
+:::
+
+# Close {.center background-color="#0f2a22"}
+
+**Three files. The question is yours.**
+
+## What you can hand a colleague
+
+| File | Tool |
+|------|------|
+| `prompts/one_call.md` | Talk |
+| `prompts/extract.md` and the schema | Extract |
+| `calculate()` | Equip |
+
+::: {.fragment}
+Plus the note, the model name, and the date of the call.
+:::
+
+
+## The rule
+
+::: {.incremental}
+- Synthetic text, or de-identified before it leaves your machine
+- An empty cell when the note does not say it
+- A person reviews the cell the report depends on
+:::
+
+## Talk, extract, equip {.center background-color="#0f2a22"}
+
+Three tools.  
+You decide the job.
